@@ -1,11 +1,22 @@
 # GEMINI.md
 
-This file is the Gemini / Antigravity entry point for `wellmanifest/nohardcode`.
-The normative instructions are in [AGENTS.md](AGENTS.md).
+<!-- wellmanifest:source-links:v1 -->
+## Managed standard sources
 
-This domain pack follows the `wellmanifest/new-project` policy-as-code standard.
-Fail-closed:
-1. Adhere to the boundary matrix in [README.md](README.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-2. Validate unhardcoded configurations against [schemas/nohardcode-policy.schema.json](schemas/nohardcode-policy.schema.json).
-3. Follow the remediation strategies in [docs/TAXONOMY_AND_USE_CASES.md](docs/TAXONOMY_AND_USE_CASES.md).
-4. Ensure conformance checks pass: `python3 standard/nohardcode_check.py --all`.
+- Repository: `wellmanifest/nohardcode`
+- Local adoption manifest: [.governance/manifest.json](.governance/manifest.json)
+- Host contract: [.governance/agent-hosts.json](.governance/agent-hosts.json)
+
+<!-- end wellmanifest:source-links:v1 -->
+
+This file is the Gemini / Antigravity entry; the same rules are in `AGENTS.md`.
+
+This repository follows the `wellmanifest/new-project` policy-as-code standard.
+Fail-closed. Do not write code until this contract is followed.
+
+1. Read `AGENTS.md` and `.governance/manifest.json`.
+2. Allocate tickets only through `./project/new-ticket.sh`. Never commit on `main` or a dirty primary checkout.
+3. Work in a canonical worktree v5 (`.worktrees/ticket-NNN--slug`).
+4. Stay inside that ticket's `intent.json` `allowedPaths`.
+5. Put every final result in the owning repository through its ticket: reports and analyses under `docs/` per `wellmanifest/docs`, error runbooks under `errors/` per `wellmanifest/logs`, and runtime leases under `.subactor/leases/`. Never leave outputs or state only in `~/.local/state`, `/tmp`, or scratchpads.
+6. Run `./project/governance-check.sh` before claiming done.
