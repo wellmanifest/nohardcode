@@ -68,6 +68,7 @@ Hardcoding is one of the primary drivers of brittle systems, automation failures
 | `NOHARDCODE-015` | Environment & Hardware | Hardcoded `DISPLAY=":0"`, resolutions, `"cuda:0"` | Dynamic Hardware & Socket Capability Discovery (`wellmanifest/account-runtime`) |
 | `NOHARDCODE-016` | Phonetics & Dictionaries | Static phonetic typo maps & literal equality | Fuzzy Phonetic Algorithms & Vector Embeddings (`wellmanifest/nl-dsl-llm`) |
 | `NOHARDCODE-017` | Scoring & Prioritization | Fixed linear scoring equations & static weights | Online Preference Learning & Multi-Armed Bandits (`wellmanifest/saas-lifecycle`) |
+| `NOHARDCODE-018` | Fleet Policy Registries | Hand-edited static multi-repo JSON policy maps (`>= 10` `owner/repo` entries) without DSL compilation | Declarative Rules DSL (`*.rules.dsl`) + SHA-256 fingerprint cache + CI refresh hook (`wellmanifest/merge`, `wellmanifest/policy-dsl`) |
 
 ---
 

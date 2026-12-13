@@ -137,6 +137,16 @@
             "strategy": { "type": "string", "enum": ["thompson_sampling", "ucb1", "decaying_feedback"] }
           },
           "required": ["enabled"]
+        },
+        "registry_dsl": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "dsl_path": { "type": "string" },
+            "cache_dir": { "type": "string" },
+            "standard_ref": { "type": "string", "default": "wellmanifest/merge@v1" }
+          },
+          "required": ["enabled"]
         }
       },
       "additionalProperties": false
