@@ -51,6 +51,11 @@
     "adaptive_ranking": {
       "enabled": true,
       "strategy": "thompson_sampling"
+    },
+    "registry_dsl": {
+      "enabled": true,
+      "standard_ref": "wellmanifest/nohardcode@v1",
+      "description": "Declarative registry rules DSL compiler and drift checker (NOHARDCODE-018)"
     }
   },
   "rules": {
