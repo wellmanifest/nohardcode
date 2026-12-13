@@ -29,7 +29,8 @@
         "procedural_workflows_and_sequences",
         "hardware_and_environment_assumptions",
         "phonetic_and_fuzzy_matching",
-        "static_prioritization_and_scoring"
+        "static_prioritization_and_scoring",
+        "static_fleet_registries"
       ]
     },
     "description": { "type": "string" },

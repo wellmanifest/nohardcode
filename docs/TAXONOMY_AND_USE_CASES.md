@@ -26,6 +26,7 @@ This document serves as the comprehensive practical catalog for engineering team
 | **NOHARDCODE-015** | Environment & Hardware | Hardcoded `DISPLAY=":0"`, resolutions, `"cuda:0"` | Dynamic Hardware & Socket Capability Discovery | X11/Wayland Prober, `torch.cuda` Discovery | `wellmanifest/account-runtime` |
 | **NOHARDCODE-016** | Phonetics & Dictionaries | Static phonetic typo maps & literal equality | Fuzzy Phonetic Algorithms & Vector Embeddings | Double Metaphone, Levenshtein, Vector Index | `wellmanifest/nl-dsl-llm` |
 | **NOHARDCODE-017** | Scoring & Prioritization | Fixed linear scoring equations & static weights | Online Preference Learning & Multi-Armed Bandits | Thompson Sampling, Decaying Feedback Loop | `wellmanifest/saas-lifecycle`, `wellmanifest/agent` |
+| **NOHARDCODE-018** | Fleet Policy Registries | Hand-edited static multi-repo JSON policy maps (`>= 10` repos) without DSL | Declarative Rules DSL + SHA-256 Cache + CI Refresh Hook | `*.rules.dsl`, `registry_cache.py`, `refresh-repo` | `wellmanifest/merge`, `wellmanifest/policy-dsl` |
 
 
 ---
@@ -598,3 +599,23 @@ class AdaptivePriorityGovernor:
         else:
             self.stats[strategy_id] = (a, b + 1.0)
 ```
+
+
+---
+
+## 18. Declarative Rules DSL for Fleet & Repository Policy Registries (`NOHARDCODE-018`)
+
+### The Problem
+Maintaining large multi-repository admission and CI-check policy tables (`>= 10` `owner/repo` entries) directly as static JSON without declarative rules causes silent `scheduled_scan` drift, invalid `superseded_checks`/`review_gated_checks` combinations when CI changes, and cross-ticket merge conflicts:
+```json
+// ❌ ANTI-PATTERN: Uncompiled static fleet map without DSL provenance
+{
+  "repositories": {
+    "org/repo-01": { "required_checks": ["onedev/local-verify"] }
+    /* ... 300+ hand-edited entries ... */
+  }
+}
+```
+
+### Modern Dynamic Solution: Rules DSL + Advisory SHA-256 Cache + CI Refresh Hook
+Generate policy projections deterministically from declarative account/group/override rules (`*.rules.dsl`) plus inspected project CI workflows, cache compiled bytes by input SHA-256 under `.subactor/cache/`, and trigger incremental `refresh-repo` verification whenever project CI is generated.

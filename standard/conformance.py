@@ -641,6 +641,32 @@ def bad_worker(payload, tid, urgency, impact):
             raise ConformanceError("SCANNER_FAILURE", f"Expected cross-file env default NOHARDCODE-010, got {dup_hits}")
 
 
+def test_static_fleet_registry_rule() -> None:
+    """Verify NOHARDCODE-018 flags static multi-repo JSON registries unless backed by Rules DSL or provenance."""
+    static_registry = json.dumps({
+        "repositories": {f"org/repo-{i:02d}": {"scheduled_scan": True} for i in range(12)}
+    })
+    hits = [
+        v for v in scan_file_content(Path("config/direct-pr-registry.json"), static_registry, profile="strict")
+        if v.rule_id == "NOHARDCODE-018"
+    ]
+    if len(hits) != 1 or hits[0].severity != "error":
+        raise ConformanceError("SCANNER_FAILURE", f"Expected NOHARDCODE-018 error on unbacked static registry, got {hits}")
+
+    with_dsl = scan_file_content(
+        Path("config/direct-pr-registry.json"), static_registry, profile="strict", has_registry_dsl=True
+    )
+    if any(v.rule_id == "NOHARDCODE-018" for v in with_dsl):
+        raise ConformanceError("SCANNER_FAILURE", "NOHARDCODE-018 must stay silent when *.rules.dsl is present")
+
+    generated = json.dumps({
+        "source_dsl": "policies/direct-pr-registry.rules.dsl",
+        "repositories": {f"org/repo-{i:02d}": {"scheduled_scan": True} for i in range(12)},
+    })
+    if any(v.rule_id == "NOHARDCODE-018" for v in scan_file_content(Path("config/direct-pr-registry.json"), generated)):
+        raise ConformanceError("SCANNER_FAILURE", "NOHARDCODE-018 must stay silent when source_dsl is declared")
+
+
 def run_conformance() -> int:
     print("=== Wellmanifest No-Hardcode Conformance Suite ===")
 
@@ -696,6 +722,7 @@ def run_conformance() -> int:
         test_direct_subprocess_argv_context()
         test_adjacent_assigned_subprocess_argv_context()
         test_all_17_normative_rules_and_ssot_gaps()
+        test_static_fleet_registry_rule()
         print("✓ Smell detection AST scanner verified against normative rules.")
     except Exception as ex:
         print(f"✗ Smell detection scanner test failed: {ex}", file=sys.stderr)

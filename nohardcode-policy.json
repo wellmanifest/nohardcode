@@ -70,7 +70,8 @@
     "NOHARDCODE-014": { "enabled": true, "severity": "warning" },
     "NOHARDCODE-015": { "enabled": true, "severity": "error" },
     "NOHARDCODE-016": { "enabled": true, "severity": "warning" },
-    "NOHARDCODE-017": { "enabled": true, "severity": "warning" }
+    "NOHARDCODE-017": { "enabled": true, "severity": "warning" },
+    "NOHARDCODE-018": { "enabled": true, "severity": "warning" }
   },
   "exclusions": [
     "standard/**",

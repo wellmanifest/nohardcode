@@ -40,6 +40,7 @@ ALLOWED_RULE_CATEGORIES = frozenset({
     "hardware_and_environment_assumptions",
     "phonetic_and_fuzzy_matching",
     "static_prioritization_and_scoring",
+    "static_fleet_registries",
 })
 
 # Built-in Detection Regexes
@@ -119,6 +120,7 @@ RE_HARDCODED_MODEL = re.compile(
 RE_HARDCODED_DISPLAY = re.compile(
     r'(?i)(?:DISPLAY\s*[:=]\s*["\']:[0-9]+(\.[0-9]+)?["\']|--display\s+["\']:[0-9]+["\'])'
 )
+RE_REPO_SLUG_KEY = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 RE_HARDCODED_CUDA = re.compile(
     r'["\']cuda:[0-9]+["\']'
 )
@@ -806,8 +808,47 @@ def _is_comment(line: str, path: Path) -> bool:
     return stripped.startswith("#")
 
 
+def _check_static_fleet_registry(
+    path: Path, content: str, profile: str, has_registry_dsl: bool
+) -> list[Violation]:
+    """Flag uncompiled multi-repo policy JSON maps (`>= 10` owner/repo entries) lacking DSL backing."""
+    if path.suffix.lower() != ".json" or has_registry_dsl:
+        return []
+    try:
+        doc = json.loads(content)
+    except Exception:
+        return []
+    if not isinstance(doc, dict) or "source_dsl" in doc or "generated_by" in doc:
+        return []
+    for section in ("repositories", "projects", "targets"):
+        mapping = doc.get(section)
+        if not isinstance(mapping, dict):
+            continue
+        slug_count = sum(
+            1
+            for key, value in mapping.items()
+            if isinstance(key, str) and RE_REPO_SLUG_KEY.match(key) and isinstance(value, dict)
+        )
+        if slug_count >= 10:
+            return [
+                Violation(
+                    rule_id="NOHARDCODE-018",
+                    file_path=str(path),
+                    line_number=1,
+                    severity="error" if profile == "strict" else "warning",
+                    message=f"Static fleet policy registry in '{section}' has {slug_count} owner/repo entries without Rules DSL backing",
+                    replacement="Declarative Rules DSL with SHA-256 fingerprint cache and CI refresh hook (wellmanifest/merge)",
+                )
+            ]
+    return []
+
+
 def scan_file_content(
-    path: Path, content: str, profile: str = "balanced", role_path: Optional[str] = None
+    path: Path,
+    content: str,
+    profile: str = "balanced",
+    role_path: Optional[str] = None,
+    has_registry_dsl: bool = False,
 ) -> list[Violation]:
     violations: list[Violation] = []
     lines = content.splitlines()
@@ -999,6 +1040,10 @@ def scan_file_content(
                     )
                 )
 
+    # NOHARDCODE-018: Uncompiled multi-repo fleet policy JSON maps
+    if not is_test_or_fixture_path(str(path) if role_path is None else role_path):
+        violations.extend(_check_static_fleet_registry(path, content, profile, has_registry_dsl))
+
     # AST scanning for Python files
     if path.suffix == ".py":
         try:
@@ -1063,6 +1108,18 @@ def audit_repository(
         "docs/**",
     ]
 
+    has_registry_dsl = False
+    for dsl_candidate in target_dir.rglob("*.rules.dsl"):
+        rel_dsl = str(dsl_candidate.relative_to(target_dir))
+        if any(
+            part.startswith(".") or part in {"node_modules", "venv", ".venv", "__pycache__", "dist", "build"}
+            for part in dsl_candidate.relative_to(target_dir).parts
+        ):
+            continue
+        if not is_excluded(rel_dsl, excl):
+            has_registry_dsl = True
+            break
+
     env_endpoint_sources: dict[str, tuple[str, int]] = {}
     for root, dirs, files in os.walk(target_dir):
         # Prune excluded directories in-place before traversing
@@ -1090,7 +1147,9 @@ def audit_repository(
             counts["scanned"] += 1
             try:
                 content = p.read_text(encoding="utf-8", errors="replace")
-                all_violations.extend(scan_file_content(p, content, profile=profile, role_path=rel))
+                all_violations.extend(
+                    scan_file_content(p, content, profile=profile, role_path=rel, has_registry_dsl=has_registry_dsl)
+                )
                 if not is_test_or_fixture_path(rel):
                     for idx, line in enumerate(content.splitlines(), start=1):
                         if _is_comment(line, p):

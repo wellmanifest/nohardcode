@@ -85,6 +85,10 @@ Status: `0.2.0-dev`.
 1. Decision, recommendation, and scheduling engines MUST NOT hardcode fixed linear scoring equations (`w1 * x + w2 * y` with static float coefficients) or arbitrary static prioritization weights.
 2. Priority scores and recommendation rankings MUST adjust adaptively using online feedback loops, Multi-Armed Bandit policies (Thompson Sampling / Upper Confidence Bound), and outcome tracking (`wellmanifest/saas-lifecycle`, `wellmanifest/agent`).
 
+### `NOHARDCODE-018`: Declarative Rules DSL for Fleet & Repository Policy Registries
+1. Fleet governance and validator systems MUST NOT maintain hand-edited monolithic static JSON registries enumerating `>= 10` `owner/repo` entries (`repositories`, `projects`, or `targets`) without declaring `"source_dsl"` / `"generated_by"` provenance or providing accompanying `*.rules.dsl` rules.
+2. Multi-repository policies MUST be compiled from a declarative Rules DSL (`wellmanifest/merge`, `wellmanifest/policy-dsl`) backed by CI workflow/profile inspection, cross-field check reconciliation, an advisory SHA-256 fingerprint cache under `.subactor/cache/`, and incremental `refresh-repo` verification hooks triggered on project CI generation.
+
 ---
 
 ### 2.0 Scanned files and coverage
@@ -155,8 +159,8 @@ because its `match` strings are the reviewed values.
 
 ## 3. Conformance Profiles
 
-- **Strict**: All rules (`NOHARDCODE-001` through `NOHARDCODE-017`) are evaluated as blocking errors (`exit code 1`).
+- **Strict**: All rules (`NOHARDCODE-001` through `NOHARDCODE-018`) are evaluated as blocking errors (`exit code 1`).
 - **Balanced (Default)**:
   - Blocking errors: `NOHARDCODE-005` (Secrets), `NOHARDCODE-006` (Endpoints), `NOHARDCODE-007` (Logging), `NOHARDCODE-009` (Paths), `NOHARDCODE-013` (Model Bindings), `NOHARDCODE-015` (Hardware Assumptions).
-  - Warnings with remediation guidance: `NOHARDCODE-001` through `NOHARDCODE-004`, `NOHARDCODE-008`, `NOHARDCODE-010`, `NOHARDCODE-011`, `NOHARDCODE-012`, `NOHARDCODE-014`, `NOHARDCODE-016`, `NOHARDCODE-017`.
+  - Warnings with remediation guidance: `NOHARDCODE-001` through `NOHARDCODE-004`, `NOHARDCODE-008`, `NOHARDCODE-010`, `NOHARDCODE-011`, `NOHARDCODE-012`, `NOHARDCODE-014`, `NOHARDCODE-016`, `NOHARDCODE-017`, `NOHARDCODE-018`.
 - **Permissive**: All findings are advisory warnings with automated planfile ticket suggestions.
