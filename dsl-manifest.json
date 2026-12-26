@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/wellmanifest/dsl/b7d0595c95e5abbb48ebfdbdae0bc6d43c6f82f4/schemas/dsl-manifest.schema.json",
+  "$schema": "https://raw.githubusercontent.com/wellmanifest/dsl/c9b44856168e80a0738342d0551c0f2ff64012c2/schemas/dsl-manifest.schema.json",
   "schema": "wellmanifest.dsl/manifest/v1",
   "id": "wellmanifest.nohardcode",
   "name": "Wellmanifest No-Hardcode Standard",
@@ -13,10 +13,9 @@
       "id": "github:wellmanifest/nohardcode",
       "responsibilities": [
         "semantics",
-        "taxonomy",
-        "remediation-patterns",
-        "conformance",
-        "cross-standard-integration"
+        "validation",
+        "compatibility",
+        "security"
       ]
     }
   ],
@@ -43,51 +42,129 @@
   ],
   "artifacts": [
     {
-      "id": "schema:nohardcode-policy",
       "path": "schemas/nohardcode-policy.schema.json",
-      "mediaType": "application/schema+json",
-      "purpose": "JSON Schema for repository-level unhardcoding policies, thresholds, and dynamic technology mappings"
+      "role": "normative-source",
+      "digest": "sha256:ac51e65ed9c391441198133e98ba7adf3ce62612d053e2b3297a06129a1fb803"
     },
     {
-      "id": "schema:detection-rule",
       "path": "schemas/detection-rule.schema.json",
-      "mediaType": "application/schema+json",
-      "purpose": "JSON Schema for AST/regex detection rules identifying hardcoded smells"
+      "role": "schema",
+      "digest": "sha256:3b55119df96e93330753327fd2606165c97e6b32477112dc9ffdf0a08b8c65a1"
     },
     {
-      "id": "doc:taxonomy-and-use-cases",
       "path": "docs/TAXONOMY_AND_USE_CASES.md",
-      "mediaType": "text/markdown",
-      "purpose": "Comprehensive catalog of hardcoded anti-patterns and concrete remediation patterns using LLM, JEV, Tesseract OCR, YOLO, etc."
+      "role": "documentation",
+      "digest": "sha256:de19c962908d0281cec02c10816b268cd4443bbe51e8806318f0dc3f1e1399d6"
     },
     {
-      "id": "doc:specification",
       "path": "docs/SPEC.md",
-      "mediaType": "text/markdown",
-      "purpose": "Normative specifications and compliance levels (NOHARDCODE-001 through NOHARDCODE-017)"
+      "role": "documentation",
+      "digest": "sha256:d73f1c7057487d0985e2c3c7dd362d2a50df514c30ea72acb1d65ae63d345b87"
     },
     {
-      "id": "doc:architecture",
       "path": "docs/ARCHITECTURE.md",
-      "mediaType": "text/markdown",
-      "purpose": "System boundaries, ecosystem interoperability, and adoption matrix with wellmanifest/*"
+      "role": "documentation",
+      "digest": "sha256:00fe3e33c96f04a41c43b1b99fb261a6712203e5c334ebd4ef5d71bba4f2db4d"
     },
     {
-      "id": "doc:adoption-guide",
       "path": "docs/ADOPTION_GUIDE.md",
-      "mediaType": "text/markdown",
-      "purpose": "Step-by-step repository migration and automated refactoring guide"
+      "role": "documentation",
+      "digest": "sha256:f80fb595932547cb7f7dda93d6bac1c00ede4f844c5aba0c04dc1cfced6e4f0f"
     }
   ],
-  "dependencies": {
-    "wellmanifest/secrets": ">=0.1.0",
-    "wellmanifest/env-dsl": ">=0.1.0",
-    "wellmanifest/logs": ">=0.1.0",
-    "wellmanifest/reuse": ">=0.1.0",
-    "wellmanifest/anonym": ">=0.1.0",
-    "wellmanifest/docs": ">=0.1.0",
-    "wellmanifest/dockuri": ">=0.1.0",
-    "wellmanifest/apx": ">=0.1.0",
-    "wellmanifest/project-ssot": ">=0.1.0"
+  "namespaces": [
+    {
+      "prefix": "wellmanifest",
+      "uri": "https://wellmanifest.com/"
+    }
+  ],
+  "projections": [],
+  "lifecycle": {
+    "compatibility": "semver",
+    "stability": "experimental",
+    "breaking": "major",
+    "additive": "minor",
+    "fix": "patch"
+  },
+  "semantics": {
+    "effectModel": "declarative-policy",
+    "unknownPolicy": "reject",
+    "authoritySchema": null
+  },
+  "llm": {
+    "mode": "none",
+    "requestSchemas": [],
+    "responseSchemas": [],
+    "naturalLanguage": "forbidden",
+    "sourceSchema": null,
+    "decisionProtocol": "none",
+    "modelAuthority": "none",
+    "strict": true
+  },
+  "documentation": {
+    "vocabularyKind": "documents",
+    "commandRoot": "docs",
+    "errorRoot": "docs/ERROR",
+    "criticalRoot": "docs/CRITICAL",
+    "commands": [],
+    "errorCodes": [],
+    "criticalCodes": []
+  },
+  "findingPolicy": {
+    "schema": "wellmanifest.dsl/findings/v1",
+    "requiredProducers": [
+      "wellmanifest.nohardcode"
+    ],
+    "securityProducers": [
+      "wellmanifest.nohardcode"
+    ],
+    "blockingSeverities": [
+      "error",
+      "critical"
+    ],
+    "requireEvaluable": true,
+    "blockUnresolvedSecurity": true
+  },
+  "publicationPolicy": {
+    "declaredTier": "review",
+    "deterministic": true,
+    "independentReview": true,
+    "externalAuthority": false,
+    "runtimeIsolation": false
+  },
+  "conformance": {
+    "levels": [
+      "manifest"
+    ],
+    "commands": [
+      "python3 -B standard/conformance.py"
+    ],
+    "validExamples": [],
+    "invalidExamples": []
+  },
+  "mappings": [
+    {
+      "standard": "wellmanifest.dsl",
+      "version": "0.1.0-dev",
+      "relation": "implements",
+      "uri": "https://github.com/wellmanifest/dsl/tree/c9b44856168e80a0738342d0551c0f2ff64012c2"
+    }
+  ],
+  "standardsLock": {
+    "schema": "wellmanifest.standards-lock/v1",
+    "entries": [
+      {
+        "standard": "wellmanifest.dsl",
+        "version": "0.1.0-dev",
+        "repository": "https://github.com/wellmanifest/dsl",
+        "revision": "c9b44856168e80a0738342d0551c0f2ff64012c2",
+        "contracts": [
+          {
+            "ref": "https://wellmanifest.com/schemas/dsl-manifest/v1",
+            "digest": "sha256:e64b59c27c6ae20b7a889b03a33eddaab80c29d93492ac838bd6e06e6a74cf15"
+          }
+        ]
+      }
+    ]
   }
 }
