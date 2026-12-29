@@ -1,0 +1,28 @@
+{
+  "schema": "wellmanifest.urg/criterion-evidence-record/v1alpha1",
+  "task_ref": "wellmanifest/nohardcode/manifest-migration-01",
+  "repository": "wellmanifest/nohardcode",
+  "pr_number": 27,
+  "pr_url": "https://github.com/wellmanifest/nohardcode/pull/27",
+  "head_sha": "906aca9b0e45e7c453198461f2416cd91b574a91",
+  "merge_commit": "957ef0686c459a82ad992207dfc141d24863349f",
+  "review_id": "PRR_kwDOVAlWYM8AAAABhDoFRw",
+  "fixture_files": {
+    "dsl-manifest.json": "3ce051b7485ef0c861b887d4efc90ed45153c9cdf6b3fd635647fbc9f88072f5"
+  },
+  "evidence_records": [
+    {
+      "criterion_id": "wellmanifest/nohardcode/manifest-migration-01#primary:a78a7afd9a72ac02",
+      "criterion_version": 1,
+      "criterion_sha256": "a78a7afd9a72ac024f290b45bd886d9cca8492bd4af6c1d39e9e5ac76abcd8b1",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/wellmanifest/nohardcode/pull/27@957ef0686c459a82ad992207dfc141d24863349f",
+      "observed_at": "2026-12-26T08:25:19Z",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    }
+  ]
+}
